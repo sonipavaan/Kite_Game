@@ -10,20 +10,21 @@
 </head>
 <body>
 <div class="wrap">
- <div id="world"></div><div id="error">Your browser could not start the 3D scene. Check that WebGL is enabled and reload the game.</div>
+ <div id="world"></div><div id="error"></div>
  <div class="top"><div class="pill"><div class="eyebrow" id="phase">READY TO FLY</div><div class="hud-title" id="hudtitle">Old Town Rooftops</div></div><div class="meters"><div class="pill meter"><div class="eyebrow">SKY POINTS</div><b id="score">00</b></div><div class="pill meter"><div class="eyebrow" id="meterlabel">KITE LEAD</div><b id="meter">00 m</b></div></div></div>
  <div class="overlay" id="overlay"><div class="card" id="card"></div></div>
  <div class="mobile" id="mobile"><button data-move="-1" aria-label="Move left">←</button><button class="jump" data-jump="1">JUMP</button><button data-move="1" aria-label="Move right">→</button></div>
  <div class="help" id="help">MOVE ← → OR A / D &nbsp; · &nbsp; JUMP SPACE</div><div class="corner">✳</div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
 <script>
+function fail3d(message){const box=document.getElementById('error');box.textContent=message;box.style.display='block';}
+function start3d(){
 (()=>{
-if(!window.THREE){document.getElementById('error').style.display='block';return;}
+if(!window.THREE){fail3d('The 3D engine did not load. Check your internet connection, then reload the game.');return;}
 const THREE=window.THREE,root=document.getElementById('world'),wrap=document.querySelector('.wrap');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ad5d7);scene.fog=new THREE.Fog(0x9ad5d7,55,155);
 const camera=new THREE.PerspectiveCamera(54,1,.1,220);camera.position.set(0,6.3,14.5);camera.lookAt(0,2,-12);
-let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(e){document.getElementById('error').style.display='block';return;}
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(e){fail3d('WebGL is enabled, but the browser refused to create a 3D canvas: '+e.message);return;}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe7fbfa,0x66503d,2.0));const sun=new THREE.DirectionalLight(0xffe2a3,3.0);sun.position.set(-13,23,11);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-32;sun.shadow.camera.right=32;sun.shadow.camera.top=32;sun.shadow.camera.bottom=-32;scene.add(sun);
 const mat=(c,rough=.85,em=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,emissive:em});
@@ -68,6 +69,9 @@ if(phase==='chase'){elapsed+=dt;progress+=dt*2.75;spawn-=dt;player.position.x+=(
 renderer.render(scene,camera);}
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}new ResizeObserver(resize).observe(wrap);resize();intro();requestAnimationFrame(animate);
 })();
+}
+async function loadThree(){const sources=['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js'];for(const src of sources){const ok=await new Promise(resolve=>{const s=document.createElement('script');s.src=src;s.onload=()=>resolve(true);s.onerror=()=>{s.remove();resolve(false)};document.head.appendChild(s)});if(ok&&window.THREE){start3d();return;}}fail3d('Could not download the 3D engine from the available CDNs. Please check the network connection and reload.');}
+loadThree();
 </script>
 </body>
 </html>
